@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://erubelee-jpg.github.io/Aroshservice-center/sitemap.xml
