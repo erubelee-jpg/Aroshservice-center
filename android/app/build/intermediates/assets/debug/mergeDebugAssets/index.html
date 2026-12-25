@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>Arosh Service Center</title>
+<style>
+:root{--green:#0f766e;--dark:#134e4a;--ink:#0f172a;--muted:#64748b;--line:#dbe4e8}
+*{box-sizing:border-box}
+body{font-family:system-ui,"Noto Sans Bengali",sans-serif;margin:0;background:#f1f5f9;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{background:var(--green);color:white;border:0;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#e2e8f0;color:#111827}.danger{background:#b91c1c}
+.hidden,[hidden]{display:none!important}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:18px;background:
+ radial-gradient(circle at 15% 20%,#0f766e55 0 2px,transparent 3px),
+ radial-gradient(circle at 85% 75%,#5eead455 0 2px,transparent 3px),
+ linear-gradient(135deg,#071f2b,#0f4c48 55%,#071f2b);position:relative;overflow:hidden}
+.login-screen:before{content:"";position:absolute;inset:0;opacity:.23;background-image:
+ linear-gradient(90deg,transparent 49%,#5eead4 50%,transparent 51%),
+ linear-gradient(0deg,transparent 49%,#5eead4 50%,transparent 51%);
+ background-size:48px 48px;mask-image:linear-gradient(135deg,black,transparent 85%)}
+.circuit{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
+.login-card{position:relative;width:min(100%,430px);background:#ffffffed;border:1px solid #ffffff80;border-radius:20px;padding:25px;box-shadow:0 24px 70px #0006;backdrop-filter:blur(8px)}
+.brand{text-align:center;margin-bottom:18px}.brand h1{margin:0;color:var(--dark);font-size:25px}.brand p{margin:6px 0;color:var(--muted)}
+label{font-size:13px;color:#475569;display:block}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:5px 0 12px;background:white;color:var(--ink)}
+.login-card button{width:100%;margin:5px 0}
+.auth-switch{text-align:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.auth-switch a{color:var(--green);font-weight:700;cursor:pointer}
+#authStatus,.status{font-size:13px;color:#475569;min-height:20px}
+header{background:var(--dark);color:white;padding:16px}
+.header-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header h2{margin:0;font-size:21px}header .sub{font-size:13px;opacity:.85}
+main{max-width:1100px;margin:auto;padding:12px}
+.box,.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.box h3{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat strong{display:block;font-size:20px;margin-top:4px}
+.wide{grid-column:1/-1}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+th{color:#475569;background:#f8fafc}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.toolbar input{max-width:420px;margin:0}
+.voucher-paper{background:#fff;border:1px dashed #94a3b8;border-radius:10px;padding:22px;max-width:760px;margin:14px auto;color:#111827}.voucher-paper h2,.voucher-paper h3{text-align:center;margin:4px}.voucher-paper .center{text-align:center}.voucher-paper table{min-width:0}.voucher-paper td,.voucher-paper th{border:1px solid #cbd5e1}.voucher-total{font-size:18px;font-weight:800;text-align:right;margin-top:12px}
+@media print{body *{visibility:hidden!important}#voucherPreview,#voucherPreview *{visibility:visible!important}#voucherPreview{position:absolute;left:0;top:0;width:100%;border:0!important;max-width:none;margin:0;padding:10mm}.no-print{display:none!important}}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.login-card{padding:20px}}
+</style>
+
+<style>
+/* Refined two-screen login experience */
+.login-screen{isolation:isolate;background:radial-gradient(ellipse at 12% 12%,#38bdf866 0,transparent 34%),radial-gradient(ellipse at 88% 88%,#2dd4bf55 0,transparent 36%),linear-gradient(135deg,#071629 0%,#0b3448 48%,#063b3b 100%)}
+.login-screen:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #99f6e455;border-radius:50%;right:-180px;top:-170px;box-shadow:0 0 0 35px #99f6e411,0 0 0 75px #99f6e40b;pointer-events:none}
+.login-card{width:min(100%,440px);padding:34px 32px 29px;border:1px solid #ffffffa8;border-radius:26px;background:linear-gradient(155deg,#fffffffa,#f0fdfaF2);box-shadow:0 28px 90px #02061799;backdrop-filter:blur(16px)}
+.brand{margin-bottom:25px}.brand:before{content:"ASC";display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border-radius:20px;background:linear-gradient(145deg,#0f766e,#0e7490);color:#fff;font-size:20px;font-weight:900;letter-spacing:1px;box-shadow:0 9px 22px #0f766e55;border:3px solid #ccfbf1}
+.brand h1{font-size:27px;letter-spacing:-.6px;color:#103d49}.brand p{font-size:13px;line-height:1.7;color:#64748b}
+#authTitle{font-size:20px;color:#0f172a;margin:0 0 7px}#authStatus{min-height:22px;margin-bottom:16px;color:#64748b;line-height:1.6}
+.login-card label{font-weight:700;color:#334155;margin-top:4px}.login-card input{padding:13px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}.login-card input:focus{outline:none;border-color:#0f9b8e;box-shadow:0 0 0 4px #14b8a622}
+.login-card button{padding:13px 16px;border-radius:12px;font-weight:750;letter-spacing:.1px;transition:transform .15s,filter .15s}.login-card button:hover{filter:brightness(1.06);transform:translateY(-1px)}#loginBtn{background:linear-gradient(100deg,#0f766e,#0e7490);box-shadow:0 8px 18px #0f766e35}.login-card button.secondary{background:#e2f2f2;color:#115e59;border:1px solid #b7e4df}
+.auth-switch{padding-top:14px;border-top:1px solid #e2e8f0;margin-top:17px}.auth-switch a{color:#0f766e;text-decoration:none}
+#appScreen header{background:linear-gradient(105deg,#103c49,#0f766e);box-shadow:0 5px 20px #0f172a18}
+@media(max-width:650px){.login-card{padding:27px 22px 23px;border-radius:22px}.brand h1{font-size:24px}}
+</style>
+
+</head>
+<body>
+
+<section id="loginScreen" class="login-screen">
+<svg class="circuit" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <g fill="none" stroke="#5eead4" stroke-width="2">
+  <path d="M0 120H180V210H300V90H430M900 170H730V260H610V130H520M80 700V560H220V470H360V600H470M900 560H760V470H650V610H540"/>
+  <path d="M0 330H120V390H260M900 350H790V410H660M330 0V80H390V190M570 700V620H510V520"/>
+  <circle cx="180" cy="210" r="7"/><circle cx="300" cy="90" r="7"/><circle cx="730" cy="260" r="7"/>
+  <circle cx="220" cy="470" r="7"/><circle cx="760" cy="470" r="7"/><circle cx="390" cy="190" r="7"/>
+  <rect x="420" y="280" width="70" height="90" rx="8"/><path d="M435 265V280M455 265V280M475 265V280M435 370V385M455 370V385M475 370V385"/>
+ </g>
+</svg>
+<div class="login-card">
+ <div class="brand"><h1>Arosh Service Center</h1><p>সার্ভিসিং দোকানের হিসাব ও কাস্টমার ম্যানেজমেন্ট</p></div>
+ <h3 id="authTitle">লগইন করুন</h3>
+ <div id="authStatus">আপনার ইমেইল ও পাসওয়ার্ড দিন।</div>
+ <label for="email">ইমেইল</label><input id="email" type="email" autocomplete="username" placeholder="আপনার ইমেইল" required>
+ <label for="password">পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" required>
+ <button id="loginBtn">লগইন</button>
+ <button id="signupBtn" class="secondary">নতুন অ্যাকাউন্ট খুলুন</button>
+ <div class="auth-switch"><span id="switchText">অ্যাকাউন্ট নেই?</span> <a id="switchMode">সাইন আপ করুন</a></div>
+</div>
+</section>
+
+<div id="appScreen" hidden>
+<header><div class="header-inner">
+ <div><h2>Arosh Service Center</h2><div class="sub">সার্ভিসিং • কাস্টমার ডিটেইলস • আয়-ব্যয়</div></div>
+ <div><span id="cloudStatus" class="sub">ক্লাউড সংযোগ হচ্ছে…</span> <button id="logoutBtn" class="secondary">লগআউট</button></div>
+</div></header>
+<main>
+ <section class="stats">
+  <div class="stat">মোট আয়<strong id="income">৳0</strong></div>
+  <div class="stat">মোট ব্যয়<strong id="expense">৳0</strong></div>
+  <div class="stat">লাভ/ক্ষতি<strong id="profit">৳0</strong></div>
+  <div class="stat">কাস্টমারের বাকি<strong id="due">৳0</strong></div>
+ </section>
+
+ <section class="box">
+  <div class="toolbar"><h3>Customer Details</h3><div><button id="openVoucher">Bill Voucher</button><button id="toggleAdd">＋ Add Customer</button></div></div>
+  <form id="jobform" class="grid" hidden>
+   <div><label for="customer">কাস্টমারের নাম *</label><input id="customer" required></div>
+   <div><label for="phone">মোবাইল</label><input id="phone" inputmode="tel"></div>
+   <div><label for="device">ডিভাইস *</label><input id="device" placeholder="TV / AC / ফ্রিজ" required></div>
+   <div><label for="model">মডেল</label><input id="model"></div>
+   <div class="wide"><label for="problem">সমস্যা/কাজ</label><textarea id="problem" rows="2"></textarea></div>
+   <div><label for="parts">পার্টস খরচ</label><input id="parts" type="number" min="0" value="0"></div>
+   <div><label for="other">অন্যান্য খরচ</label><input id="other" type="number" min="0" value="0"></div>
+   <div><label for="charge">সার্ভিস চার্জ</label><input id="charge" type="number" min="0" value="0"></div>
+   <div><label for="paid">জমা টাকা</label><input id="paid" type="number" min="0" value="0"></div>
+   <div class="wide"><label for="jobstatus">স্ট্যাটাস</label><select id="jobstatus"><option>জমা হয়েছে</option><option>কাজ চলছে</option><option>রেডি</option><option>ডেলিভারি হয়েছে</option></select></div>
+   <div class="wide"><button type="submit">কাস্টমার সেভ করুন</button><button type="button" id="cancelAdd" class="secondary">বাতিল</button></div>
+  </form>
+  <label for="search">কাস্টমার খুঁজুন</label><input id="search" placeholder="নাম / মোবাইল / ডিভাইস / মডেল লিখুন">
+  <div class="scroll"><table>
+   <thead><tr><th>কাস্টমার / ডিভাইস</th><th>মোট বিল</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+   <tbody id="jobs"></tbody>
+  </table></div>
+ </section>
+
+ <section class="box" id="voucherSection" hidden>
+  <div class="toolbar"><h3>Service Bill Voucher</h3><button type="button" class="secondary" id="closeVoucher">বন্ধ করুন</button></div>
+  <form id="voucherForm" class="grid no-print">
+   <div class="wide"><label for="voucherCustomer">আগের কাস্টমার (ঐচ্ছিক)</label><select id="voucherCustomer"><option value="">নতুন / নিজে লিখব</option></select></div>
+   <div><label for="vno">বিল নম্বর</label><input id="vno"></div><div><label for="vdate">তারিখ</label><input id="vdate" type="date" required></div>
+   <div><label for="vname">কাস্টমারের নাম *</label><input id="vname" required></div><div><label for="vphone">মোবাইল</label><input id="vphone"></div>
+   <div><label for="vdevice">ডিভাইস *</label><input id="vdevice" required></div><div><label for="vmodel">মডেল</label><input id="vmodel"></div>
+   <div class="wide"><label for="vproblem">সমস্যা / কাজের বিবরণ</label><textarea id="vproblem" rows="2"></textarea></div>
+   <div><label for="vparts">পার্টস খরচ</label><input id="vparts" type="number" min="0" value="0"></div><div><label for="vother">অন্যান্য খরচ</label><input id="vother" type="number" min="0" value="0"></div>
+   <div><label for="vcharge">সার্ভিস চার্জ</label><input id="vcharge" type="number" min="0" value="0"></div><div><label for="vpaid">জমা</label><input id="vpaid" type="number" min="0" value="0"></div>
+   <div class="wide"><button type="submit">ভাউচার তৈরি করুন</button></div>
+  </form>
+  <div id="voucherPreview" class="voucher-paper" hidden></div>
+  <div class="center no-print" id="voucherActions" hidden><button type="button" id="printVoucher">Print / PDF</button></div>
+ </section>
+
+ <section class="box">
+  <h3>দৈনিক আয়-ব্যয়</h3>
+  <div class="grid">
+   <div><label for="txdesc">বিবরণ</label><input id="txdesc"></div>
+   <div><label for="txtype">ধরন</label><select id="txtype"><option value="expense">ব্যয়</option><option value="income">আয়</option></select></div>
+   <div><label for="txamount">টাকা</label><input id="txamount" type="number" min="1"></div>
+   <div><label for="txdate">তারিখ</label><input id="txdate" type="date"></div>
+  </div>
+  <button id="addtx">আয়/ব্যয় যোগ করুন</button>
+  <div class="scroll"><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th></th></tr></thead><tbody id="txrows"></tbody></table></div>
+  <div><button id="backup" class="secondary">JSON ব্যাকআপ</button><button id="restore" class="secondary">ব্যাকআপ ফেরত</button><input id="restorefile" type="file" accept=".json" hidden><button id="csv" class="secondary">CSV রিপোর্ট</button></div>
+ </section>
+</main>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}
+ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp}
+ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyA8je3_BTh8LJ2XAUFjM-hv3zJ5ZyroKjY",
+ authDomain:"arosh-service-center.firebaseapp.com",
+ projectId:"arosh-service-center",
+ storageBucket:"arosh-service-center.firebasestorage.app",
+ messagingSenderId:"851052796739",
+ appId:"1:851052796739:web:19fe61e71da89c39e3edf6",
+ measurementId:"G-Q73KR648FW"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
+const KEY="arosh_service_center_v1";
+const $=id=>document.getElementById(id);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-BD");
+const blank=()=>({jobs:[],transactions:[]});
+let db=JSON.parse(localStorage.getItem(KEY)||'{"jobs":[],"transactions":[]}'),user=null,ready=false,timer=null,mode="login";
+const dataRef=()=>doc(fs,"users",user.uid,"appData","main");
+function status(s){$("cloudStatus").textContent=s}
+function authStatus(s){$("authStatus").textContent=s}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ if(!user||!ready){render();return}
+ clearTimeout(timer);
+ timer=setTimeout(async()=>{
+  try{await setDoc(dataRef(),{data:db,updatedAt:serverTimestamp()});status("ক্লাউডে সেভ হয়েছে ✓")}
+  catch(e){status("ক্লাউড সেভ হয়নি: "+e.code)}
+ },350);
+ render();
+}
+function render(){
+ const jobIncome=db.jobs.reduce((s,j)=>s+Number(j.charge||0),0);
+ const jobExpense=db.jobs.reduce((s,j)=>s+Number(j.parts||0)+Number(j.other||0),0);
+ const txIncome=db.transactions.filter(t=>t.type==="income").reduce((s,t)=>s+Number(t.amount||0),0);
+ const txExpense=db.transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+Number(t.amount||0),0);
+ const due=db.jobs.reduce((s,j)=>s+Math.max(0,Number(j.parts||0)+Number(j.other||0)+Number(j.charge||0)-Number(j.paid||0)),0);
+ $("income").textContent=money(jobIncome+txIncome);$("expense").textContent=money(jobExpense+txExpense);
+ $("profit").textContent=money(jobIncome+txIncome-jobExpense-txExpense);$("due").textContent=money(due);
+ const q=$("search").value.trim().toLowerCase();
+ const matches=db.jobs.filter(j=>([j.customer,j.phone,j.device,j.model].join(" ")).toLowerCase().includes(q)).slice().reverse();
+ $("jobs").innerHTML=matches.length?matches.map(j=>`<tr>
+ <td><b>${safe(j.customer)}</b><br>${safe(j.device)} ${safe(j.model)}<br>${safe(j.phone)}</td>
+ <td>${money(Number(j.parts||0)+Number(j.other||0)+Number(j.charge||0))}</td><td>${money(j.paid)}</td><td>${money(Math.max(0,Number(j.parts||0)+Number(j.other||0)+Number(j.charge||0)-Number(j.paid||0)))}</td>
+ <td><select data-status="${safe(j.id)}">${["জমা হয়েছে","কাজ চলছে","রেডি","ডেলিভারি হয়েছে"].map(s=>`<option ${s===j.status?"selected":""}>${s}</option>`).join("")}</select></td>
+ <td><button class="danger" data-deljob="${safe(j.id)}">মুছুন</button></td></tr>`).join(""):'<tr><td colspan="6">কোনো কাস্টমার পাওয়া যায়নি।</td></tr>';
+ $("txrows").innerHTML=db.transactions.slice().reverse().map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(t.desc)}</td><td>${t.type==="income"?"আয়":"ব্যয়"}</td><td>${money(t.amount)}</td><td><button class="danger" data-deltx="${safe(t.id)}">মুছুন</button></td></tr>`).join("");
+}
+function mergeById(a,b){return Array.from(new Map([...a,...b].map(x=>[String(x.id),x])).values())}
+function showMode(next){
+ mode=next;
+ $("authTitle").textContent=mode==="login"?"লগইন করুন":"নতুন অ্যাকাউন্ট খুলুন";
+ $("loginBtn").hidden=mode!=="login";$("signupBtn").hidden=mode!=="signup";
+ $("switchText").textContent=mode==="login"?"অ্যাকাউন্ট নেই?":"আগে থেকেই অ্যাকাউন্ট আছে?";
+ $("switchMode").textContent=mode==="login"?"সাইন আপ করুন":"লগইন করুন";
+ authStatus(mode==="login"?"আপনার ইমেইল ও পাসওয়ার্ড দিন।":"নতুন অ্যাকাউন্টের জন্য ইমেইল ও পাসওয়ার্ড দিন।");
+}
+$("switchMode").onclick=()=>showMode(mode==="login"?"signup":"login");
+$("loginBtn").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){authStatus("ইমেইল ও পাসওয়ার্ড লিখুন।");return}
+ try{await signInWithEmailAndPassword(auth,email,password)}
+ catch(e){authStatus("লগইন হয়নি: "+e.code)}
+};
+$("signupBtn").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){authStatus("ইমেইল ও পাসওয়ার্ড লিখুন।");return}
+ if(password.length<6){authStatus("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}
+ try{await createUserWithEmailAndPassword(auth,email,password)}
+ catch(e){authStatus("অ্যাকাউন্ট তৈরি হয়নি: "+e.code)}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+ user=u;ready=false;
+ if(!u){$("appScreen").hidden=true;$("loginScreen").hidden=false;return}
+ $("loginScreen").hidden=true;$("appScreen").hidden=false;status("ক্লাউড ডেটা লোড হচ্ছে…");
+ try{
+  const snap=await getDoc(dataRef());
+  if(snap.exists()&&snap.data().data){
+   const remote=snap.data().data;
+   db={jobs:mergeById(remote.jobs||[],db.jobs||[]),transactions:mergeById(remote.transactions||[],db.transactions||[])};
+  }
+  ready=true;localStorage.setItem(KEY,JSON.stringify(db));render();await setDoc(dataRef(),{data:db,updatedAt:serverTimestamp()});
+  status("লগইন হয়েছে—ক্লাউড সিঙ্ক চালু ✓");
+ }catch(e){status("Firestore সমস্যা: "+e.code+" — Rules ও ইন্টারনেট পরীক্ষা করুন");}
+});
+$("toggleAdd").onclick=()=>{$("jobform").hidden=!$("jobform").hidden;$("toggleAdd").textContent=$("jobform").hidden?"＋ Add Customer":"ফর্ম বন্ধ করুন"};
+$("cancelAdd").onclick=()=>{$("jobform").reset();$("jobform").hidden=true;$("toggleAdd").textContent="＋ Add Customer"};
+$("jobform").onsubmit=e=>{
+ e.preventDefault();
+ db.jobs.push({id:crypto.randomUUID(),customer:$("customer").value.trim(),phone:$("phone").value.trim(),device:$("device").value.trim(),model:$("model").value.trim(),problem:$("problem").value.trim(),parts:+$("parts").value||0,other:+$("other").value||0,charge:+$("charge").value||0,paid:+$("paid").value||0,status:$("jobstatus").value,date:new Date().toISOString().slice(0,10)});
+ e.target.reset();["parts","other","charge","paid"].forEach(id=>$(id).value=0);$("jobform").hidden=true;$("toggleAdd").textContent="＋ Add Customer";persist();
+};
+$("jobs").addEventListener("change",e=>{if(e.target.dataset.status){const j=db.jobs.find(x=>String(x.id)===e.target.dataset.status);if(j){j.status=e.target.value;persist()}}});
+$("jobs").addEventListener("click",e=>{const id=e.target.dataset.deljob;if(id&&confirm("এই কাস্টমার এন্ট্রি মুছবেন?")){db.jobs=db.jobs.filter(j=>String(j.id)!==id);persist()}});
+$("search").oninput=render;
+$("addtx").onclick=()=>{const amount=+$("txamount").value;if(amount<=0){alert("টাকার পরিমাণ লিখুন");return}db.transactions.push({id:crypto.randomUUID(),desc:$("txdesc").value.trim()||"অন্যান্য",type:$("txtype").value,amount,date:$("txdate").value||new Date().toISOString().slice(0,10)});$("txdesc").value="";$("txamount").value="";persist()};
+$("txrows").onclick=e=>{const id=e.target.dataset.deltx;if(id&&confirm("এই হিসাব মুছবেন?")){db.transactions=db.transactions.filter(t=>String(t.id)!==id);persist()}};
+function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("backup").onclick=()=>download("Arosh-Service-Center-backup.json",JSON.stringify(db,null,2),"application/json");
+$("csv").onclick=()=>{const rows=[["Customer","Phone","Device","Model","Parts","Other","Charge","Paid","Due","Status","Date"],...db.jobs.map(j=>[j.customer,j.phone,j.device,j.model,j.parts,j.other,j.charge,j.paid,Math.max(0,Number(j.parts||0)+Number(j.other||0)+Number(j.charge||0)-Number(j.paid||0)),j.status,j.date])];download("Arosh-Service-Center-report.csv","\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),"text/csv;charset=utf-8")};
+$("restore").onclick=()=>$("restorefile").click();
+$("restorefile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.jobs)||!Array.isArray(d.transactions))throw Error();if(confirm("বর্তমান ডেটা ব্যাকআপ দিয়ে বদলাবেন?")){db=d;persist()}}catch{alert("ভুল ব্যাকআপ ফাইল")}e.target.value=""};
+
+// আলাদা কাস্টমার সার্ভিস বিল ভাউচার
+let voucherCounter=1;
+function fillVoucherCustomers(){
+ const sel=$("voucherCustomer"),old=sel.value;
+ sel.innerHTML='<option value="">নতুন / নিজে লিখব</option>'+db.jobs.slice().reverse().map(j=>`<option value="${safe(j.id)}">${safe(j.customer)} — ${safe(j.device)} (${safe(j.phone)})</option>`).join("");
+ sel.value=old;
+}
+$("openVoucher").onclick=()=>{$("voucherSection").hidden=false;fillVoucherCustomers();if(!$ ("vdate").value)$ ("vdate").value=new Date().toISOString().slice(0,10);if(!$ ("vno").value)$ ("vno").value="ASC-"+Date.now().toString().slice(-6);};
+$("closeVoucher").onclick=()=>{$("voucherSection").hidden=true};
+$("voucherCustomer").onchange=()=>{const j=db.jobs.find(x=>String(x.id)===$("voucherCustomer").value);if(!j)return;$("vname").value=j.customer||"";$("vphone").value=j.phone||"";$("vdevice").value=j.device||"";$("vmodel").value=j.model||"";$("vproblem").value=j.problem||"";$("vparts").value=Number(j.parts||0);$("vother").value=Number(j.other||0);$("vcharge").value=Number(j.charge||0);$("vpaid").value=Number(j.paid||0)};
+$("voucherForm").onsubmit=e=>{e.preventDefault();const v={no:$ ("vno").value.trim(),date:$ ("vdate").value,name:$ ("vname").value.trim(),phone:$ ("vphone").value.trim(),device:$ ("vdevice").value.trim(),model:$ ("vmodel").value.trim(),problem:$ ("vproblem").value.trim(),parts:+$ ("vparts").value||0,other:+$ ("vother").value||0,charge:+$ ("vcharge").value||0,paid:+$ ("vpaid").value||0};const total=v.parts+v.other+v.charge,due=Math.max(0,total-v.paid);
+ $("voucherPreview").innerHTML=`<div class="center"><h2>Arosh Service Center</h2><div>সার্ভিসিং ও রিপেয়ারিং</div><h3>সার্ভিস বিল ভাউচার</h3></div><hr><p><b>বিল নম্বর:</b> ${safe(v.no)} <span style="float:right"><b>তারিখ:</b> ${safe(v.date)}</span></p><p><b>কাস্টমার:</b> ${safe(v.name)}　 <b>মোবাইল:</b> ${safe(v.phone)}</p><p><b>ডিভাইস:</b> ${safe(v.device)}　 <b>মডেল:</b> ${safe(v.model)}</p><p><b>সমস্যা/কাজ:</b> ${safe(v.problem)}</p><table><thead><tr><th>বিবরণ</th><th>টাকা</th></tr></thead><tbody><tr><td>পার্টস খরচ</td><td>${money(v.parts)}</td></tr><tr><td>অন্যান্য খরচ</td><td>${money(v.other)}</td></tr><tr><td>সার্ভিস চার্জ</td><td>${money(v.charge)}</td></tr></tbody></table><div class="voucher-total">মোট বিল: ${money(total)}<br>জমা: ${money(v.paid)}<br>বাকি: ${money(due)}</div><hr><p style="display:flex;justify-content:space-between;margin-top:55px"><span>কাস্টমারের স্বাক্ষর</span><span>কর্তৃপক্ষের স্বাক্ষর</span></p>`;$("voucherPreview").hidden=false;$("voucherActions").hidden=false;};
+$("printVoucher").onclick=()=>window.print();
+
+$("txdate").value=new Date().toISOString().slice(0,10);$("vdate").value=new Date().toISOString().slice(0,10);
+showMode("login");render();
+</script>
+</body>
+</html>

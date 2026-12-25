@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.ValueCallback
@@ -62,10 +63,11 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        webView.loadUrl("https://erubelee-jpg.github.io/Aroshservice-center/")
+        // Load manager app with active Firebase support
+        webView.loadUrl("https://erubelee-jpg.github.io/Aroshservice-center/app.html")
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "DEPRECATION")
     private fun setupWebView() {
         val settings: WebSettings = webView.settings
         settings.javaScriptEnabled = true
@@ -73,6 +75,16 @@ class MainActivity : AppCompatActivity() {
         settings.databaseEnabled = true
         settings.allowFileAccess = true
         settings.allowContentAccess = true
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+            settings.allowFileAccessFromFileURLs = true
+            settings.allowUniversalAccessFromFileURLs = true
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
         settings.setSupportZoom(true)
@@ -89,6 +101,18 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 progressBar.visibility = View.GONE
                 swipeRefreshLayout.isRefreshing = false
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                errorCode: Int,
+                description: String?,
+                failingUrl: String?
+            ) {
+                // If offline / network error, fallback to bundled offline app
+                if (failingUrl?.startsWith("file://") == false) {
+                    webView.loadUrl("file:///android_asset/index.html")
+                }
             }
 
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
