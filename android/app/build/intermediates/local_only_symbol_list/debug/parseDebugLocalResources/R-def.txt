@@ -1,0 +1,12 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color teal_700
+color teal_900
+color white
+id progressBar
+id swipeRefreshLayout
+id webView
+layout activity_main
+string app_name
+style Theme.AroshServiceCenter
